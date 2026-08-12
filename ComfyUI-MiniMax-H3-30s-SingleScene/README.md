@@ -2,7 +2,14 @@
 
 [日本語版はこちら](#日本語)
 
+> [!WARNING]
+> **Experimental / No Warranty**  
+> This repository is an experimental setup verified in a specific environment and is provided **"AS IS" without warranty of any kind**. Operation on different hardware, VRAM configurations, or updated custom-node versions is not guaranteed.
+
 This repository provides a one-queue ComfyUI workflow that generates a fixed six-clip MiniMax H3 Ref2VA video, carries the previous clip's last 22 video frames into the next clip, saves every completed clip as a checkpoint MP4, joins all visible frames, discards H3-generated audio, and attaches the original master audio to the final 719-frame video.
+
+- 🎥 **Output Sample**: Check out the generated sample video in [`output_samples/final_719f_00001_.mp4`](output_samples/final_719f_00001_.mp4).
+
 
 The workflow is designed for a 30-second performance video driven by one reference image and one master audio file. It uses only in-memory IMAGE connections between stages; it does not reload checkpoint MP4 files from disk.
 
@@ -26,11 +33,10 @@ The workflow is designed for a 30-second performance video driven by one referen
 | File | Purpose |
 |---|---|
 | `MiniMax_H3_6clip_direct_workflow.json` | ComfyUI UI workflow. Drag this file onto the canvas. |
-| `MiniMax_H3_6clip_direct_API.json` | API-format graph for inspection and automated validation. |
-| `build_workflow.py` | Rebuilds both JSON files from the included structural template. |
-| `validate_workflow.py` | Validates graph integrity against a running ComfyUI `/object_info` endpoint. |
-| `templates/node_layout_template.json` | Structural node template used by the builder. Not the workflow users should load. |
 | `patches/motion-context-658ba11-frames-only-payload.patch` | One-line frames-only fix for the pinned Motion Context revision below. |
+| `output_samples/` | Sample rendered output videos. |
+| `LICENSE` | MIT License file. |
+
 
 ## Requirements
 
@@ -249,27 +255,24 @@ Change the values in the shared `Load Image` and `Load Audio` nodes, then queue 
 - Checkpoint files protect completed clips, but changing an early clip requires regenerating the downstream chain.
 - The workflow intentionally discards H3-generated audio in favor of the original master audio.
 
-## Rebuilding and validation
+## License
 
-Rebuild the UI and API JSON files:
+This project is licensed under the [MIT License](LICENSE).
 
-```bash
-python build_workflow.py
-```
-
-With ComfyUI running at `http://127.0.0.1:8188`, validate the graph and installed node classes:
-
-```bash
-python validate_workflow.py
-```
-
-The validator does not queue a render. It checks graph integrity, node availability, clip/audio ranges, frames-only Motion Context wiring, checkpoint dependencies, and the final 719-frame assembly.
 
 ---
 
 # 日本語
 
+> [!WARNING]
+> **実験的ワークフロー・無保証 (Experimental / No Warranty)**  
+> 本リポジトリのワークフローおよびパッチは、個人の実験的環境で検証されたものです。**動作保証およびサポートはありません。**  
+> ComfyUIやカスタムノードのバージョン更新、VRAM容量、GPU環境の違いにより動作しない場合があります。あらかじめご了承ください。
+
 このリポジトリは、MiniMax H3 Ref2VAで固定6クリップを1回のQueueで直列生成するComfyUI workflowです。前クリップ末尾22フレームを次クリップの映像Motion Contextへ渡し、完成した各クリップをチェックポイントMP4として保存してから次へ進みます。最後に全visibleフレームを結合し、H3生成音声を使わずoriginal master音源を付けた719フレームの完成動画を保存します。
+
+- 🎥 **出力サンプル**: 生成された動画サンプルは [`output_samples/final_719f_00001_.mp4`](output_samples/final_719f_00001_.mp4) で確認できます。
+
 
 1枚の参照画像と1つのmaster音源を使う約30秒のパフォーマンス動画を想定しています。clip間はメモリ上のIMAGEで接続し、保存したMP4をディスクから再読込しません。
 
@@ -293,11 +296,10 @@ The validator does not queue a render. It checks graph integrity, node availabil
 | ファイル | 用途 |
 |---|---|
 | `MiniMax_H3_6clip_direct_workflow.json` | ComfyUI用UI workflow。これをキャンバスへドラッグ＆ドロップします。 |
-| `MiniMax_H3_6clip_direct_API.json` | 検査・自動検証用API形式graphです。 |
-| `build_workflow.py` | 同梱テンプレートから2つのJSONを再生成します。 |
-| `validate_workflow.py` | 起動中ComfyUIの`/object_info`と照合してgraphを検証します。 |
-| `templates/node_layout_template.json` | builder用の構造テンプレートです。ユーザーが読み込むworkflowではありません。 |
 | `patches/motion-context-658ba11-frames-only-payload.patch` | 下記の固定Motion Context revision専用のframes-only修正です。 |
+| `output_samples/` | 生成されたサンプル動画フォルダ。 |
+| `LICENSE` | MIT License ファイル。 |
+
 
 ## 必要環境
 
@@ -516,18 +518,7 @@ master音源は29.9583秒以上必要です。Coreの`Trim Audio Duration`は、
 - 完成クリップは保存されますが、前半clipを変更した場合は後続chainも再生成が必要です。
 - H3生成音声は意図的に破棄し、original master音源を使用します。
 
-## 再生成と検証
+## ライセンス
 
-UI/API JSONを再生成：
+本プロジェクトは [MIT License](LICENSE) のもとで公開されています。
 
-```bash
-python build_workflow.py
-```
-
-ComfyUIを`http://127.0.0.1:8188`で起動した状態で検証：
-
-```bash
-python validate_workflow.py
-```
-
-validatorは動画生成をQueueしません。graphの整合性、ノード存在、clip/audio区間、frames-only Motion Context接続、チェックポイント依存関係、最終719フレーム結合を検査します。
