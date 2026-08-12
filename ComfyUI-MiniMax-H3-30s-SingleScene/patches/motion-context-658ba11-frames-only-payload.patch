@@ -1,0 +1,11 @@
+diff --git a/nodes.py b/nodes.py
+--- a/nodes.py
++++ b/nodes.py
+@@ -419,6 +419,7 @@ class MiniMaxH3MotionContext:
+         audio_mode, crop = AUDIO_MODE, CROP
+         context_length = int(context_length)
+         _ensure_layout_patch()
++        _ensure_payload_patch()
+ 
+         video = _video_from_latent(latent)
+         latent_t = int(video.shape[2])
